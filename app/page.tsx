@@ -1,65 +1,188 @@
+"use client";
+
+import { useState } from "react";
+import toast, { Toaster } from "react-hot-toast";
+import Header from "./components/Header";
+import TabNavigation from "./components/TabNavigation";
+import BottomNav from "./components/BottomNav";
+import SignInBanner from "./components/SignInBanner";
+import CouponCard from "./components/CouponCard";
+import GiftCard from "./components/GiftCard";
+import PaymentOffer from "./components/PaymentOffer";
+import { coupons, giftCards, paymentOffers } from "./lib/data";
 import Image from "next/image";
 
 export default function Home() {
+  const [isSignedIn, setIsSignedIn] = useState(false);
+
+  const handleSignIn = () => {
+    setIsSignedIn(true);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-white pb-20">
+      <Toaster position="top-center" />
+
+      <Header />
+
+      {/* Offers Header */}
+      <main className="max-w-md mx-auto">
+        {/* Offers Header */}
+        <div className="px-4 py-8">
+          <h1 className="text-xl font-semibold text-text-primary mb-1">
+            Offers
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          {/* Show different subtitle based on sign-in state */}
+          {isSignedIn && (
+            <p className="text-sm text-gray-600 mt-4">
+              Book directly with us to get exclusive benefits
+            </p>
+          )}
         </div>
       </main>
+
+      {/* Sign In Banner (Only when signed out) */}
+      {!isSignedIn && <SignInBanner onSignIn={handleSignIn} />}
+
+      <TabNavigation />
+
+      <main className="max-w-md mx-auto">
+        {/* Sitewide Coupons Section */}
+        <section id="coupons" className="px-4 py-6">
+          <h2 className="text-lg font-semibold text-text-primary mb-4">
+            Sitewide coupons:
+          </h2>
+          <div className="space-y-3">
+            {coupons.map((coupon) => (
+              <CouponCard key={coupon.id} {...coupon} />
+            ))}
+          </div>
+        </section>
+
+        {/* Bonus Gift Cards Section */}
+        <section id="giftcards" className="px-4 py-6">
+          <h2 className="text-lg font-semibold text-text-primary mb-2">
+            Bonus gift cards:
+          </h2>
+
+          {/* Signed Out: Show fancy card visual */}
+          {!isSignedIn && (
+            <>
+              <div className="bg-spacez-light-orange rounded-md p-5 mb-3">
+                <div className="flex items-start justify-between gap-6">
+                  {/* Left side - Text */}
+                  <div className="flex-1">
+                    <p className="text-sm text-spacez-orange font-bold mb-2">
+                      Assured vouchers up to
+                    </p>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-3xl font-bold text-gray-900">
+                        ₹1000
+                      </span>
+                      <span className="text-2xl">✨</span>
+                    </div>
+                    <p className="text-sm text-gray-600">of trending brands</p>
+                  </div>
+
+                  {/* Right side - Gift cards image from Figma */}
+                  <div className="relative w-40 h-28 shrink-0">
+                    <Image
+                      src="/images/gift-cards-visual.png"
+                      alt="Gift Cards"
+                      fill
+                      className="object-contain"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Claim button - Outside the white box */}
+              <button
+                onClick={() => toast.success("Gift cards claimed!")}
+                className="w-full bg-spacez-orange text-white font-medium py-3 px-4 rounded-sm  hover:bg-opacity-90 transition-colors"
+              >
+                Claim gift cards »
+              </button>
+            </>
+          )}
+
+          {/* Show actual gift cards when signed in */}
+          {isSignedIn && (
+            <div>
+              <p className="text-sm text-text-secondary mb-4">
+                Collect multiple of these
+              </p>
+              <div className="space-y-3">
+                {giftCards.map((card) => (
+                  <GiftCard key={card.id} {...card} />
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Payment Offers Section */}
+        <section id="payment" className="px-4 py-6">
+          <h2 className="text-lg font-semibold text-text-primary mb-4">
+            Payment offers:
+          </h2>
+
+          {/* Signed Out: Show promotional card */}
+          {!isSignedIn && (
+            <>
+              <div className="bg-spacez-light-orange rounded-sm p-5 mb-3">
+                <div className="flex items-center justify-between gap-4">
+                  {/* Left side - Content */}
+                  <div className="flex-1">
+                    <p className="text-sm text-gray-700 mb-2">
+                      Save more on your bookings
+                    </p>
+                    <h3
+                      className="text-2xl font-bold mb-1"
+                      style={{ color: "#8B4513" }}
+                    >
+                      upto 15% Off
+                    </h3>
+                    <p className="text-sm text-gray-600">
+                      on select payment methods
+                    </p>
+                  </div>
+
+                  {/* Right side - Payment Icon */}
+                  <div className="w-20 h-20 bg-spacez-orange/15 rounded-2xl shrink-0">
+                    <Image
+                      src="/images/payment-icon.png"
+                      alt="Payment Offers"
+                      width={80}
+                      height={80}
+                      className="object-contain"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Unlock button - Outside the white box */}
+              <button
+                onClick={() => toast.success("Payment offers unlocked!")}
+                className="w-full bg-spacez-orange text-white font-medium py-3 px-4 rounded-sm hover:bg-opacity-90 transition-colors"
+              >
+                Unlock offers »
+              </button>
+            </>
+          )}
+
+          {/* Signed In: Show actual payment offers */}
+          {isSignedIn && (
+            <div className="space-y-3">
+              {paymentOffers.map((offer) => (
+                <PaymentOffer key={offer.id} {...offer} />
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+
+      <BottomNav isSignedIn={isSignedIn} />
     </div>
   );
 }
